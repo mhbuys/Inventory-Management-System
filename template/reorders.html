@@ -75,6 +75,7 @@
         {% if manual_items %}
         <form method="post" action="{{ url_for('queue_reorder') }}" id="manual-reorder-form">
             <!-- The selected item and quantity are validated again by the server. -->
+            <input type="hidden" name="manual_order" value="1">
             <label for="manual-product-id">Inventory item</label>
             <select id="manual-product-id" name="product_id" required>
                 <option value="">Select an item</option>
