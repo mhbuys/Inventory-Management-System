@@ -905,8 +905,28 @@ def test_reorder_page_prevents_duplicate_active_orders(tmp_path):
         data={"product_id": product_id, "quantity_ordered": "7"},
     )
 
-    assert duplicate.status_code == 409
-    assert b"An active reorder already exists for this item" in duplicate.data
+    assert duplicate.status_code == 302
+    duplicate_page = client.get(duplicate.headers["Location"])
+    assert duplicate_page.status_code == 200
+    assert b'class="flash-message error"' in duplicate_page.data
+    assert b"An active reorder already exists for this item" in duplicate_page.data
+
+    manual_duplicate = client.post(
+        "/reorders",
+        data={
+            "product_id": product_id,
+            "quantity_ordered": "7",
+            "manual_order": "1",
+        },
+    )
+    assert manual_duplicate.status_code == 302
+    assert manual_duplicate.headers["Location"].endswith(
+        f"/reorders?product_id={product_id}&manual=1"
+    )
+    manual_duplicate_page = client.get(manual_duplicate.headers["Location"])
+    assert manual_duplicate_page.status_code == 200
+    assert b'class="flash-message error"' in manual_duplicate_page.data
+    assert b'id="manual-reorder-form"' in manual_duplicate_page.data
 
 
 def test_reorder_page_accepts_custom_order_amount(tmp_path):
